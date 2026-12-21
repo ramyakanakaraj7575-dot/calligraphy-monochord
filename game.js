@@ -1,0 +1,104 @@
+(() => {
+  "use strict";
+
+  const LEVELS = [
+    {
+      title: "Basic Alignment",
+      kicker: "STUDY 01 · THE FIRST STRING",
+      strings: [{ target: [2, 3], start: 0.3 }],
+      duration: 120,
+      hold: 1.2,
+      temperature: 22,
+      swing: 0,
+      cycle: 0,
+      spills: []
+    },
+    {
+      title: "Dual String Challenge",
+      kicker: "STUDY 02 · THE SHIFTING AIR",
+      strings: [{ target: [2, 3], start: 0.25 }, { target: [3, 2], start: 0.73 }],
+      duration: 105,
+      hold: 1.2,
+      temperature: 22,
+      swing: 0.12,
+      cycle: 15,
+      spills: [{ string: 0, position: 0.51, radius: 0.05, phase: 0.3, cycle: 5.2, drift: 0.012 }]
+    },
+    {
+      title: "Advanced Monochord",
+      kicker: "STUDY 03 · THE MASTER'S SCROLL",
+      strings: [
+        { target: [1, 3], start: 0.61 },
+        { target: [3, 2], start: 0.32 },
+        { target: [2, 5], start: 0.73 }
+      ],
+      duration: 75,
+      hold: 1.2,
+      temperature: 22,
+      swing: 0.19,
+      cycle: 7,
+      spills: [
+        { string: 0, position: 0.5, radius: 0.065, phase: 0.1, cycle: 4.1, drift: 0.22 },
+        { string: 1, position: 0.5, radius: 0.062, phase: 2.2, cycle: 4.8, drift: 0.2 },
+        { string: 2, position: 0.5, radius: 0.06, phase: 4, cycle: 3.9, drift: 0.23 }
+      ]
+    }
+  ];
+
+  const screens = {
+    menu: document.getElementById("menu-screen"),
+    selection: document.getElementById("selection-screen"),
+    instructions: document.getElementById("instructions-screen"),
+    game: document.getElementById("game-screen"),
+    complete: document.getElementById("complete-screen"),
+    over: document.getElementById("over-screen")
+  };
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    document.getElementById("game-title").textContent = "Canvas is unavailable in this browser.";
+    return;
+  }
+
+  const ui = {
+    title: document.getElementById("game-title"),
+    kicker: document.getElementById("hud-level-kicker"),
+    score: document.getElementById("score-value"),
+    timer: document.getElementById("timer-value"),
+    temperature: document.getElementById("temperature-value"),
+    progress: document.getElementById("progress-value"),
+    readouts: document.getElementById("string-readouts"),
+    completeScore: document.getElementById("complete-score"),
+    overScore: document.getElementById("over-score"),
+    completeCopy: document.getElementById("complete-copy"),
+    nextLevel: document.getElementById("next-level-button")
+  };
+  const COLORS = {
+    paper: "#d8c398",
+    paperLight: "#e5d3aa",
+    ink: "#32271d",
+    inkSoft: "rgba(54, 42, 30, .65)",
+    gold: "#9b713f",
+    bridge: "#90653b",
+    success: "#52714b",
+    danger: "#9a4938"
+  };
+
+  let activeScreen = "menu";
+  let levelIndex = 0;
+  let strings = [];
+  let score = 0;
+  let timeLeft = 0;
+  let stableFor = 0;
+  let selectedString = 0;
+  let dragging = -1;
+  let heldDirection = 0;
+  let lastFrame = 0;
+  let lastHudUpdate = 0;
+  let soundEnabled = false;
+  let audioContext = null;
+  let collisionFlash = 0;
+  let lastCollisionAt = -Infinity;
+  let alignmentSoundPlayed = false;
+
+  
