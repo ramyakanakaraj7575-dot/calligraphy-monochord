@@ -129,4 +129,26 @@
     return string.target[0] / (string.target[0] + string.target[1]);
   }
 
+  function currentSpills(now) {
+    const level = LEVELS[levelIndex];
+    return level.spills.map(spill => {
+      const cyclePosition = ((now / 1000 + spill.phase) % spill.cycle) / spill.cycle;
+      const visible = levelIndex === 2 || cyclePosition < 0.68;
+      const wave = Math.sin((now / 1000 + spill.phase) * (Math.PI * 2 / spill.cycle));
+      const position = spill.position + wave * spill.drift;
+      return { ...spill, position, visible };
+    });
+  }
+
+  function canPlace(stringIndex, position, now, previousPosition) {
+    const minPosition = previousPosition === undefined ? position : Math.min(position, previousPosition);
+    const maxPosition = previousPosition === undefined ? position : Math.max(position, previousPosition);
+    return !currentSpills(now).some(spill =>
+      spill.visible &&
+      spill.string === stringIndex &&
+      spill.position >= minPosition - spill.radius - 0.018 &&
+      spill.position <= maxPosition + spill.radius + 0.018
+    );
+  }
+
   
