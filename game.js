@@ -484,4 +484,29 @@
     ctx.restore();
   }
 
+  function drawInkSpill(x, y, radius, now, index) {
+    const wobble = 1 + Math.sin(now / 220 + index) * 0.055;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(now / 500 + index) * 0.13);
+    ctx.scale(wobble, 1 / wobble);
+    const gradient = ctx.createRadialGradient(-radius * 0.25, -radius * 0.3, 1, 0, 0, radius);
+    gradient.addColorStop(0, "rgba(34,27,24,.98)");
+    gradient.addColorStop(0.67, "rgba(35,27,23,.94)");
+    gradient.addColorStop(1, "rgba(35,27,23,.28)");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 1.28, radius * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(radius * 0.75, -radius * 0.15, radius * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(33,26,22,.86)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function resizeCanvas() {
+    if (activeScreen === "game") draw(performance.now());
+  }
+
   
