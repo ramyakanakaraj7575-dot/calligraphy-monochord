@@ -455,4 +455,33 @@
     }
   }
 
+  function drawBridge(x, y, selected, aligned, index) {
+    const width = 17;
+    const height = 37;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.shadowColor = selected ? "rgba(49,33,18,.55)" : "rgba(49,33,18,.32)";
+    ctx.shadowBlur = selected ? 9 : 5;
+    ctx.shadowOffsetY = 3;
+    const gradient = ctx.createLinearGradient(-width / 2, 0, width / 2, 0);
+    gradient.addColorStop(0, "#79532f");
+    gradient.addColorStop(0.32, aligned ? "#a5a36d" : "#c49b60");
+    gradient.addColorStop(0.55, aligned ? "#6d8057" : "#e0bd7c");
+    gradient.addColorStop(1, "#78512e");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(-width / 2, -height / 2 + 3);
+    ctx.lineTo(0, -height / 2);
+    ctx.lineTo(width / 2, -height / 2 + 3);
+    ctx.lineTo(width / 2 - 2, height / 2 - 2);
+    ctx.lineTo(-width / 2 + 2, height / 2 - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = selected ? "rgba(59,38,19,.78)" : "rgba(59,38,19,.44)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   
