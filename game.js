@@ -191,4 +191,34 @@
     return 1 + level.swing * Math.sin((now / 1000) * (Math.PI * 2 / level.cycle));
   }
 
+  function updateHud(now) {
+    const scale = getScale(now);
+    ui.score.textContent = formatScore(score);
+    ui.timer.textContent = formatTime(timeLeft);
+    ui.temperature.textContent = (LEVELS[levelIndex].temperature + (scale - 1) * 75).toFixed(1);
+    const alignedCount = strings.filter(string => {
+      const delta = Math.abs(string.position / scale - targetFraction(string));
+      return delta <= 0.014;
+    }).length;
+    const percent = strings.length ? Math.round((alignedCount / strings.length) * 100) : 0;
+    ui.progress.textContent = `${percent}%`;
+    ui.readouts.querySelectorAll(".string-readout").forEach((card, index) => {
+      const string = strings[index];
+      const ratio = ratioFor(string, scale);
+      const target = targetFraction(string);
+      const matches = Math.abs(string.position / scale - target) <= 0.014;
+      string.aligned = matches;
+      card.classList.toggle("is-aligned", matches);
+      card.querySelector("strong").textContent = `${ratio.toFixed(2)}:1`;
+      card.querySelector(".string-readout-label").textContent =
+        `STRING ${index + 1} · TARGET ${string.target[0]}:${string.target[1]}`;
+    });
+    if (percent === 100) {
+      if (!alignmentSoundPlayed) playTone(680, 0.1);
+      alignmentSoundPlayed = true;
+    } else {
+      alignmentSoundPlayed = false;
+    }
+  }
+
   
