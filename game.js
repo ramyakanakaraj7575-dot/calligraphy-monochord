@@ -577,4 +577,27 @@
   canvas.addEventListener("pointerup", () => { dragging = -1; });
   canvas.addEventListener("pointercancel", () => { dragging = -1; });
 
+  window.addEventListener("keydown", event => {
+    if (activeScreen !== "game") return;
+    if (/^[1-3]$/.test(event.key)) {
+      if (event.repeat) return;
+      const index = Number(event.key) - 1;
+      if (index < strings.length) selectedString = index;
+      return;
+    }
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      heldDirection = direction;
+      if (!event.repeat) {
+        const geometry = stringGeometry(selectedString);
+        moveBridge(selectedString, strings[selectedString].position + direction * 0.014 * geometry.scale, performance.now());
+      }
+    }
+  });
+  window.addEventListener("keyup", event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") heldDirection = 0;
+  });
+  window.addEventListener("blur", () => { heldDirection = 0; });
+
   
