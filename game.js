@@ -119,4 +119,14 @@
     return String(Math.max(0, Math.floor(value))).padStart(4, "0");
   }
 
+  function ratioFor(string, scale) {
+    const left = Math.max(0.001, string.position);
+    const right = Math.max(0.001, scale - left);
+    return left / right;
+  }
+
+  function targetFraction(string) {
+    return string.target[0] / (string.target[0] + string.target[1]);
+  }
+
   
