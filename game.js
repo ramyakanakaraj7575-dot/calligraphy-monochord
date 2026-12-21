@@ -509,4 +509,39 @@
     if (activeScreen === "game") draw(performance.now());
   }
 
+  function canvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * canvas.clientWidth / rect.width,
+      y: (event.clientY - rect.top) * canvas.clientHeight / rect.height
+    };
+  }
+
+  function stringGeometry(index) {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const scale = getScale(performance.now());
+    const left = Math.max(48, width * 0.1);
+    const baseWidth = Math.max(90, (width - left - 40) / 1.22);
+    const gap = Math.min(110, (height - 110) / Math.max(1, strings.length));
+    const y = 60 + index * gap + (strings.length === 1 ? gap * 0.38 : 0);
+    return { left, baseWidth, y, scale };
+  }
+
+  function moveBridge(index, position, now) {
+    const { scale } = stringGeometry(index);
+    const clamped = Math.max(0.12, Math.min(scale - 0.12, position));
+    if (!canPlace(index, clamped, now, strings[index].position)) {
+      collisionFlash = 1.1;
+      if (now - lastCollisionAt > 750) {
+        lastCollisionAt = now;
+        timeLeft = Math.max(0, timeLeft - 1.1);
+        playTone(145, 0.16, "triangle");
+        if (timeLeft <= 0) endGame("The ink has swallowed the remaining time. Return when the scroll is clear.");
+      }
+      return;
+    }
+    strings[index].position = clamped;
+  }
+
   
