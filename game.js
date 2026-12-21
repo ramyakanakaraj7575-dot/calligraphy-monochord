@@ -600,4 +600,35 @@
   });
   window.addEventListener("blur", () => { heldDirection = 0; });
 
+  document.getElementById("start-button").addEventListener("click", () => showScreen("selection"));
+  document.getElementById("instructions-button").addEventListener("click", () => showScreen("instructions"));
+  document.getElementById("instructions-start").addEventListener("click", () => showScreen("selection"));
+  document.getElementById("home-link").addEventListener("click", event => {
+    event.preventDefault();
+    showScreen("menu");
+  });
+  document.querySelectorAll("[data-screen]").forEach(button => {
+    button.addEventListener("click", () => showScreen(button.dataset.screen));
+  });
+  document.querySelectorAll("[data-level]").forEach(button => {
+    button.addEventListener("click", () => {
+      score = 0;
+      startLevel(Number(button.dataset.level));
+    });
+  });
+  document.getElementById("quit-button").addEventListener("click", () => showScreen("selection"));
+  document.getElementById("restart-button").addEventListener("click", () => startLevel(levelIndex));
+  document.getElementById("complete-replay-button").addEventListener("click", () => startLevel(levelIndex));
+  ui.nextLevel.addEventListener("click", () => {
+    if (ui.nextLevel.dataset.final === "true") showScreen("menu");
+    else startLevel(levelIndex + 1);
+  });
+  document.getElementById("sound-toggle").addEventListener("click", event => {
+    soundEnabled = !soundEnabled;
+    event.currentTarget.setAttribute("aria-pressed", String(soundEnabled));
+    document.getElementById("sound-label").textContent = soundEnabled ? "Sound on" : "Sound off";
+    document.getElementById("sound-icon").textContent = soundEnabled ? "♫" : "♪";
+    if (soundEnabled) playTone(520, 0.1);
+  });
+
   
