@@ -293,4 +293,46 @@
     }
   }
 
+  function drawPaper() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, "#ddc99e");
+    gradient.addColorStop(0.5, "#d5be91");
+    gradient.addColorStop(1, "#c8ad7b");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    const edge = ctx.createRadialGradient(width * 0.5, height * 0.45, height * 0.12, width * 0.5, height * 0.45, width * 0.8);
+    edge.addColorStop(0, "rgba(255,244,211,.13)");
+    edge.addColorStop(1, "rgba(79,48,25,.22)");
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.globalAlpha = 0.075;
+    ctx.strokeStyle = "#735938";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 15; i++) {
+      const x = 25 + i * (width - 50) / 14;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + Math.sin(i * 3.1) * 7, height);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(74,54,33,.24)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(21.5, 17.5, width - 43, height - 35);
+  }
+
   
