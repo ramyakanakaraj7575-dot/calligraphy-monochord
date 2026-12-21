@@ -631,4 +631,15 @@
     if (soundEnabled) playTone(520, 0.1);
   });
 
-  
+  function frame(now) {
+    const delta = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
+    lastFrame = now;
+    update(delta, now);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  showScreen("menu");
+  requestAnimationFrame(frame);
+})();
