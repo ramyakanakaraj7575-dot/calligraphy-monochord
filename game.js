@@ -544,4 +544,37 @@
     strings[index].position = clamped;
   }
 
+  canvas.addEventListener("pointerdown", event => {
+    if (activeScreen !== "game") return;
+    const point = canvasPoint(event);
+    let nearest = -1;
+    let nearestDistance = Infinity;
+    strings.forEach((string, index) => {
+      const geometry = stringGeometry(index);
+      const bridgeX = geometry.left + geometry.baseWidth * string.position;
+      const distance = Math.abs(point.y - geometry.y);
+      if (distance < nearestDistance && distance < 31) {
+        nearestDistance = distance;
+        nearest = index;
+        if (Math.abs(point.x - bridgeX) > 40) nearestDistance = distance + 2;
+      }
+    });
+    if (nearest === -1) return;
+    selectedString = nearest;
+    dragging = nearest;
+    canvas.setPointerCapture(event.pointerId);
+    const geometry = stringGeometry(nearest);
+    moveBridge(nearest, (point.x - geometry.left) / geometry.baseWidth, performance.now());
+    event.preventDefault();
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    if (dragging === -1) return;
+    const point = canvasPoint(event);
+    const geometry = stringGeometry(dragging);
+    moveBridge(dragging, (point.x - geometry.left) / geometry.baseWidth, performance.now());
+  });
+  canvas.addEventListener("pointerup", () => { dragging = -1; });
+  canvas.addEventListener("pointercancel", () => { dragging = -1; });
+
   
