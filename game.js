@@ -101,4 +101,22 @@
   let lastCollisionAt = -Infinity;
   let alignmentSoundPlayed = false;
 
+  function showScreen(name) {
+    Object.keys(screens).forEach(key => screens[key].classList.toggle("is-hidden", key !== name));
+    activeScreen = name;
+    if (name === "game") {
+      resizeCanvas();
+      canvas.focus({ preventScroll: true });
+    }
+  }
+
+  function formatTime(seconds) {
+    const whole = Math.max(0, Math.ceil(seconds));
+    return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
+  }
+
+  function formatScore(value) {
+    return String(Math.max(0, Math.floor(value))).padStart(4, "0");
+  }
+
   
