@@ -258,4 +258,39 @@
     showScreen("over");
   }
 
+  function update(delta, now) {
+    if (activeScreen !== "game") return;
+    const level = LEVELS[levelIndex];
+    timeLeft -= delta;
+    collisionFlash = Math.max(0, collisionFlash - delta);
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      endGame("The studio clock has run out. Take a breath, then try the study again.");
+      return;
+    }
+
+    if (heldDirection !== 0 && strings[selectedString]) {
+      const { scale } = stringGeometry(selectedString);
+      moveBridge(selectedString, strings[selectedString].position + heldDirection * delta * 0.16 * scale, now);
+    }
+
+    const allAligned = strings.every(string =>
+      Math.abs(string.position / getScale(now) - targetFraction(string)) <= 0.014
+    );
+    if (allAligned) {
+      stableFor += delta;
+      if (stableFor >= level.hold) {
+        completeLevel();
+        return;
+      }
+    } else {
+      stableFor = 0;
+    }
+
+    if (now - lastHudUpdate > 100) {
+      updateHud(now);
+      lastHudUpdate = now;
+    }
+  }
+
   
