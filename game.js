@@ -151,4 +151,44 @@
     );
   }
 
+  function makeReadouts() {
+    ui.readouts.replaceChildren();
+    strings.forEach((string, index) => {
+      const card = document.createElement("div");
+      card.className = "string-readout";
+      card.dataset.string = String(index);
+      card.innerHTML = `<span class="readout-dot"></span><span class="string-readout-label">STRING ${index + 1} · TARGET ${string.target[0]}:${string.target[1]}</span><strong>—</strong>`;
+      ui.readouts.append(card);
+    });
+  }
+
+  function startLevel(index) {
+    levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    const level = LEVELS[levelIndex];
+    strings = level.strings.map(item => ({
+      target: item.target,
+      position: item.start,
+      aligned: false
+    }));
+    timeLeft = level.duration;
+    stableFor = 0;
+    selectedString = 0;
+    dragging = -1;
+    heldDirection = 0;
+    collisionFlash = 0;
+    lastCollisionAt = -Infinity;
+    alignmentSoundPlayed = false;
+    ui.title.innerHTML = `${level.title.split(" ").slice(0, -1).join(" ")} <em>${level.title.split(" ").slice(-1)[0]}</em>`;
+    ui.kicker.textContent = level.kicker;
+    makeReadouts();
+    updateHud(performance.now());
+    showScreen("game");
+  }
+
+  function getScale(now) {
+    const level = LEVELS[levelIndex];
+    if (level.swing === 0) return 1;
+    return 1 + level.swing * Math.sin((now / 1000) * (Math.PI * 2 / level.cycle));
+  }
+
   
