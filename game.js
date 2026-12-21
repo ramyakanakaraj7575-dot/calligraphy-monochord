@@ -335,4 +335,124 @@
     ctx.strokeRect(21.5, 17.5, width - 43, height - 35);
   }
 
+  function draw(now) {
+    if (activeScreen !== "game") return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    drawPaper();
+
+    const level = LEVELS[levelIndex];
+    const scale = getScale(now);
+    const left = Math.max(48, width * 0.1);
+    const baseWidth = Math.max(90, (width - left - 40) / 1.22);
+    const top = 60;
+    const gap = Math.min(110, (height - 110) / Math.max(1, strings.length));
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(65,49,32,.68)";
+    ctx.font = "10px 'DM Mono', monospace";
+    ctx.fillText("一弦一音   ·   ONE STRING, ONE NOTE", left, 31);
+
+    strings.forEach((string, index) => {
+      const y = top + index * gap + (strings.length === 1 ? gap * 0.38 : 0);
+      const end = left + baseWidth * scale;
+      const bridgeX = left + baseWidth * string.position;
+      const targetX = left + baseWidth * targetFraction(string) * scale;
+      const isSelected = selectedString === index;
+      const isAligned = string.aligned;
+      const amplitude = isSelected ? 2.2 : 1.1;
+
+      ctx.fillStyle = isSelected ? "rgba(74,51,29,.7)" : "rgba(74,51,29,.48)";
+      ctx.font = "11px 'DM Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`0${index + 1}`, left - 17, y + 4);
+
+      ctx.strokeStyle = "rgba(104,75,42,.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, y + 20);
+      ctx.lineTo(end, y + 20);
+      ctx.stroke();
+
+      ctx.fillStyle = COLORS.inkSoft;
+      ctx.fillRect(left - 4, y - 10, 8, 24);
+      ctx.fillRect(end - 4, y - 10, 8, 24);
+
+      const vibrate = Math.sin(now / 83 + index * 1.8) * amplitude;
+      const points = 45;
+      ctx.beginPath();
+      for (let point = 0; point <= points; point++) {
+        const x = left + (end - left) * point / points;
+        const wave = Math.sin((point / points) * Math.PI * 2 + now / 165 + index) * vibrate;
+        if (point === 0) ctx.moveTo(x, y + wave);
+        else ctx.lineTo(x, y + wave);
+      }
+      ctx.strokeStyle = isAligned ? COLORS.success : isSelected ? "#513a25" : "#6a5032";
+      ctx.lineWidth = isSelected ? 2.5 : 1.8;
+      ctx.shadowColor = isAligned ? "rgba(82,113,75,.38)" : "rgba(72,52,30,.18)";
+      ctx.shadowBlur = isSelected ? 5 : 2;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.save();
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = isAligned ? "rgba(73,105,66,.72)" : "rgba(120,87,49,.42)";
+      ctx.beginPath();
+      ctx.moveTo(targetX, y - 30);
+      ctx.lineTo(targetX, y + 31);
+      ctx.stroke();
+      ctx.restore();
+
+      const spills = currentSpills(now).filter(spill => spill.string === index);
+      spills.forEach(spill => {
+        if (!spill.visible) return;
+        drawInkSpill(left + spill.position * baseWidth, y + 4, Math.max(13, spill.radius * baseWidth * 1.15), now, index);
+      });
+
+      drawBridge(bridgeX, y, isSelected, isAligned, index);
+
+      const segmentY = y + 37;
+      ctx.strokeStyle = "rgba(88,63,38,.44)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, segmentY);
+      ctx.lineTo(end, segmentY);
+      ctx.stroke();
+      ctx.strokeStyle = isAligned ? COLORS.success : COLORS.gold;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(left, segmentY);
+      ctx.lineTo(bridgeX, segmentY);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(68,49,29,.68)";
+      ctx.font = "9px 'DM Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${string.target[0]} : ${string.target[1]}`, (left + end) / 2, segmentY + 15);
+
+      ctx.fillStyle = isAligned ? COLORS.success : "rgba(67,50,33,.7)";
+      ctx.font = "10px 'DM Mono', monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(isAligned ? "IN TUNE" : isSelected ? "SELECTED" : "LISTEN", width - 34, y + 4);
+    });
+
+    const progress = Math.min(1, stableFor / level.hold);
+    const meterWidth = Math.min(170, width * 0.34);
+    const meterX = width - meterWidth - 35;
+    const meterY = height - 25;
+    ctx.fillStyle = "rgba(70,50,31,.27)";
+    ctx.fillRect(meterX, meterY, meterWidth, 3);
+    ctx.fillStyle = progress === 1 ? COLORS.success : COLORS.gold;
+    ctx.fillRect(meterX, meterY, meterWidth * progress, 3);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(63,47,31,.6)";
+    ctx.font = "8px 'DM Mono', monospace";
+    ctx.fillText("HOLD THE NOTE", meterX, meterY - 7);
+
+    if (collisionFlash > 0) {
+      ctx.fillStyle = `rgba(154,73,56,${Math.min(0.2, collisionFlash * 0.13)})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
   
