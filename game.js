@@ -241,4 +241,21 @@
     }
   }
 
+  function completeLevel() {
+    const bonus = Math.round(timeLeft * 10);
+    score += 500 + bonus;
+    ui.completeScore.textContent = formatScore(score);
+    ui.completeCopy.textContent = `All ${strings.length} ${strings.length === 1 ? "string has" : "strings have"} settled into a ${strings.length === 1 ? "clear interval" : "quiet harmony"}. Time bonus: ${bonus} points.`;
+    ui.nextLevel.textContent = levelIndex === LEVELS.length - 1 ? "Return to the studio" : "Continue to next study";
+    ui.nextLevel.dataset.final = levelIndex === LEVELS.length - 1 ? "true" : "false";
+    playTone(880, 0.35);
+    showScreen("complete");
+  }
+
+  function endGame(reason) {
+    document.getElementById("over-copy").textContent = reason;
+    ui.overScore.textContent = formatScore(score);
+    showScreen("over");
+  }
+
   
